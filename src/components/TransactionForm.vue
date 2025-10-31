@@ -44,7 +44,7 @@ const formRef = ref();
 const loading = ref(false);
 const form = ref({
   type: 'expense' as TransactionType,
-  amount: 0,
+  amount: undefined as number | undefined,
   category: '',
   date: dayjs().format('YYYY-MM-DD'),
   comment: '',
@@ -80,7 +80,7 @@ const title = computed(() => (props.transaction ? 'Редактировать т
 function resetForm() {
   form.value = {
     type: 'expense',
-    amount: 0,
+    amount: undefined,
     category: '',
     date: dayjs().format('YYYY-MM-DD'),
     comment: '',
