@@ -1,5 +1,5 @@
 <template>
-  <a-modal v-model:open="isVisible" :title="title" @ok="onSubmit" @cancel="onCancel" :confirmLoading="loading" okText="ОК" cancelText="Отмена">
+  <a-modal v-model:open="isVisible" :title="title" @ok="onSubmit" @cancel="onCancel" @afterClose="resetForm" :confirmLoading="loading" okText="ОК" cancelText="Отмена">
     <a-form :model="form" :rules="rules" ref="formRef" :labelCol="{ span: 6 }" :wrapperCol="{ span: 18 }">
       <a-form-item label="Тип" name="type">
         <a-radio-group v-model:value="form.type" name="type" aria-label="Тип транзакции">
@@ -37,12 +37,7 @@ const emit = defineEmits(['submit', 'cancel', 'update:visible']);
 
 const isVisible = computed({
   get: () => props.visible,
-  set: (value: boolean) => {
-    emit('update:visible', value);
-    if (!value) {
-      resetForm();
-    }
-  }
+  set: (value: boolean) => emit('update:visible', value)
 });
 
 const formRef = ref();
@@ -57,7 +52,7 @@ const form = ref({
 
 watch(
   () => props.transaction,
-  transaction => {
+  (transaction) => {
     if (transaction) {
       form.value = {
         type: transaction.type,
@@ -66,17 +61,8 @@ watch(
         date: transaction.date,
         comment: transaction.comment || '',
       };
-    } else {
-      form.value = {
-        type: 'expense',
-        amount: 0,
-        category: '',
-        date: dayjs().format('YYYY-MM-DD'),
-        comment: '',
-      };
     }
-  },
-  { immediate: true }
+  }
 );
 
 const rules = {
@@ -109,6 +95,7 @@ async function onSubmit() {
     await formRef.value.validate();
     emit('submit', { ...form.value });
     emit('update:visible', false);
+    resetForm();
   } finally {
     loading.value = false;
   }
@@ -117,6 +104,7 @@ async function onSubmit() {
 function onCancel() {
   emit('update:visible', false);
   emit('cancel');
+  resetForm();
 }
 </script>
 
