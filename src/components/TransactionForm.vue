@@ -37,7 +37,12 @@ const emit = defineEmits(['submit', 'cancel', 'update:visible']);
 
 const isVisible = computed({
   get: () => props.visible,
-  set: (value: boolean) => emit('update:visible', value)
+  set: (value: boolean) => {
+    emit('update:visible', value);
+    if (!value) {
+      resetForm();
+    }
+  }
 });
 
 const formRef = ref();
@@ -85,6 +90,18 @@ const rules = {
 };
 
 const title = computed(() => (props.transaction ? 'Редактировать транзакцию' : 'Добавить транзакцию'));
+
+function resetForm() {
+  form.value = {
+    type: 'expense',
+    amount: 0,
+    category: '',
+    date: dayjs().format('YYYY-MM-DD'),
+    comment: '',
+  };
+
+  formRef.value?.clearValidate();
+}
 
 async function onSubmit() {
   loading.value = true;
